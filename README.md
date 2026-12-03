@@ -1,8 +1,14 @@
 # brick_pmath
 
-伍鸿熙《数学家讲解小学数学》的中文 Lean4bricks 课程。42 章沿用原书次序，共 569 关。学生用中文积木选数量、拆数、换单位、改写等式或拼理由，也可以直接写 Lean 证明。
+伍鸿熙《数学家讲解小学数学》的中文 Lean4bricks 课程。42 章沿用原书次序，共 569 关。学生在十格盒里放珠子，在方格里看进位，用纸带通分，也能用中文理由卡一步步解题。每次操作由后台的 Lean 检查，学生看到的是题目、提示和自己的解题本。
 
 [逐关积木数与一题多解](逐关积木数与一题多解.md) · [概念与已解例题](概念与例题.md) · [从第一关开始](https://ai4mathproject.github.io/brick_pmath/?lang=zh&level=pm-01-1) · [章节和教材小节对照](章节索引.md) · [逐关题面与解法](全书逐关设计.md) · [分数的特例与一般证明](教学审计.md#分数的特例与一般证明) · [根、指数、对数与数的分类](教学审计.md#根指数对数与数的分类) · [教学审计](教学审计.md)
+
+## 学生入口
+
+[第一关](https://ai4mathproject.github.io/brick_pmath/?level=pm-01-1) 从九颗珠子和一个空格开始。选错时可以再数一数，放对后才会补满十格盒。[竖式进位](https://ai4mathproject.github.io/brick_pmath/?level=pm-03-2) 会把十个一换到十位，[自己选择共同刻度](https://ai4mathproject.github.io/brick_pmath/?level=pm-14-1) 会按学生选择的公分母重新分纸带。每关都可以看本章的例子、撤销或重玩，原有的通关记录也会计入选关页。
+
+课程作者可以从独立的[教师工作台](https://ai4mathproject.github.io/brick_pmath/studio.html) 查看形式化命题、检查证明和编辑积木。两个入口使用各自的草稿。
 
 ## 按学习目的选题
 
@@ -41,6 +47,8 @@ git -C node_modules/lean4bricks checkout --detach 0deab0dfb3a3caeeb2c0fb93325973
 node node_modules/lean4bricks/scripts/fetch-runtime.mjs
 node 构建.mjs
 node 核验.mjs
+npm ci --prefix tests
+npm test --prefix tests
 PORT=4189 node serve.mjs --dist
 ```
 

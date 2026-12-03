@@ -9,7 +9,7 @@ def level01 : Level := withMoves {
     id := "pm-21-1"
     title := "第 139 关 · 对任意长的线段合并三份"
     upstreamTitle := some "21"
-    intro := "盒里装着一条长度未知的线段。one、two、three 分别表示一份、两份、三份的长度。即使长度写不成分数，也能用“两份”的含义把三段接起来。"
+    intro := "盒里装着一条长度未知的线段。用一条、两条、三条相同的纸带表示不同份数。即使长度写不成分数，也能用“两份”的含义把三段接起来。"
     conclusion := "这条解释只使用份数的含义，不需要量出原线段的长度。"
     prelude := classroom
     context := #["X : Type", "join : X → X → X", "one two three : X", "pair : join one one=two", "next : join two one=three"]
@@ -17,7 +17,7 @@ def level01 : Level := withMoves {
       join (join one one) one=three := by
         rw [pair]
         exact next
-    hints := #[hint "先把最左边两份换成 two，再用“两份＋一份＝三份”。X 表示任意一类可以接合的量。", correction "先把最左边两份换成 two，再用“两份＋一份＝三份”。X 表示任意一类可以接合的量。"]
+    hints := #[hint "先把最左边的两份合起来，再用“两份＋一份＝三份”。X 表示任意一类可以接合的量。", correction "先把最左边的两份合起来，再用“两份＋一份＝三份”。X 表示任意一类可以接合的量。"]
     readings := #[
       {lang := "zh", title := "开始这一章", body := "数轴上还有无法写成两个整数之比的数。书中继续使用实数运算的基本性质，例如相等的长度可替换、分配律仍成立。这里先体验使用假设，后面再认识一个无理数。"}
     ]
@@ -31,14 +31,14 @@ def level02 : Level := withMoves {
     id := "pm-21-2"
     title := "第 140 关 · 为什么三条对角线加两条就是五条"
     upstreamTitle := some "21"
-    intro := "一条正方形对角线的长度可以暂时叫 d。copies n 表示 n 条这样的对角线接起来的长。只用“合并同单位的份数”这条规律，证明 3 份加 2 份等于 5 份。"
+    intro := "一条正方形对角线的长度可以暂时叫 d。n 条这样的对角线首尾相接，就有 n 份这么长。只用“合并同单位的份数”这条规律，证明 3 份加 2 份等于 5 份。"
     conclusion := "证明对任意满足这条加法规律的长度成立，连 d 的分数写法都不需要。"
     prelude := classroom
     context := #["X : Type", "join : X → X → X", "copies : Nat → X", "merge : ∀ a b, join (copies a) (copies b)=copies (a+b)"]
     challenge := challenge% (X : Type) (join : X → X → X) (copies : Nat → X) (merge : ∀ a b, join (copies a) (copies b)=copies (a+b)) :
       join (copies 3) (copies 2)=copies 5 := by
         exact merge 3 2
-    hints := #[hint "规律 merge 对任意两份数成立。把这次实际使用的两个份数交给它。", correction "规律 merge 对任意两份数成立。把这次实际使用的两个份数交给它。"]
+    hints := #[hint "相同单位的份数可以直接相加。把这次实际使用的两个份数交给它。", correction "相同单位的份数可以直接相加。把这次实际使用的两个份数交给它。"]
   } #[
     fact "把三份和两份写成同一单位下的和"
   ] (wrongMoves := #[{id := "other", label := "合并时把两份数相乘", code := "exact merge 3 3"}])

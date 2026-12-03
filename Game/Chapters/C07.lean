@@ -244,7 +244,7 @@ def level12 : Level := withMoves {
     id := "pm-07-12"
     title := "第 70 关 · 其余数位可以找回来"
     upstreamTitle := some "1.2、1.8"
-    intro := "沿用刚才的摆法。证明 n 除以十的整数商恰好是 t。"
+    intro := "n 颗珠子装满了 t 盒，每盒十颗，盒外不到十颗。说明 n 除以十的整数商为什么恰好是 t。"
     conclusion := "商保留左边的全部数位。"
     prelude := classroom
     context := #["n t u : Nat", "h : n=10*t+u", "hu : u<10"]
@@ -343,7 +343,7 @@ def level17 : Level := withMoves {
     id := "pm-07-17"
     title := "第 75 关 · 给短前缀接上一位"
     upstreamTitle := some "7.2；回访1.2"
-    intro := "把两个同值的数串拆成个位和较短的前缀。假定同值的短前缀只有一种标准写法，请从整个数的值相等推出两串完全相同。Lean 在内部把个位放在列表开头。"
+    intro := "把两个同值的数串拆成个位和较短的前缀。假定同值的短前缀只有一种标准写法，请从整个数的值相等推出两串完全相同。这次从个位开始，逐位向左读。"
     conclusion := "归纳的一步有两份证据：商给出相同前缀，余数给出相同末位。两部分拼起来就得到相同的完整写法。"
     prelude := classroom
     context := #["u v : PMath.Digit", "us vs : List PMath.Digit", "same : PMath.value (u::us)=PMath.value (v::vs)", "shorter : PMath.value us=PMath.value vs → us=vs"]
@@ -353,7 +353,7 @@ def level17 : Level := withMoves {
         have hv : PMath.value us=PMath.value vs := by rw [← PMath.tens u us, ← PMath.tens v vs, same]
         have hs : us=vs := shorter hv
         rw [hu, hs]
-    hints := #[hint "对总数取余数得到 u 和 v，取商得到两个前缀的数值。前缀的数值相等后才可以使用短前缀的唯一性。", correction "对总数取余数得到 u 和 v，取商得到两个前缀的数值。前缀的数值相等后才可以使用短前缀的唯一性。"]
+    hints := #[hint "把两个数各除以 10，余数就是各自的个位，商就是各自去掉个位以后的数。前缀的数值相等后才可以使用短前缀的唯一性。", correction "把两个数各除以 10，余数就是各自的个位，商就是各自去掉个位以后的数。前缀的数值相等后才可以使用短前缀的唯一性。"]
   } #[
     fact "两边取余，确定同一个末位",
     fact "两边取商，得到前缀的数值相等",

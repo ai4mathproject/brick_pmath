@@ -157,7 +157,7 @@ def level07 : Level := withMoves {
     readings := #[rangeCard]
   } #[
     pick "先选超过五的第一栏" "5" #[option "5", option "8", option "7"],
-    pick "用负整数补为五" "first-5" #[option "0", option "5-first", option "first-5"],
+    pick "用负整数补为五" "first-5" #[option "0", option "5-first" "用 5 减去第一栏", option "first-5" "用第一栏减去 5"],
     fact "让第一栏取任意整数",
     fact "分别检验能补成、只能这样补",
     fact "原数和补数相加得到五",

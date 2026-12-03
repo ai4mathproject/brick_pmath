@@ -1101,7 +1101,7 @@ def level48 : Level := withMoves {
     title := "第 229L 关 · 两个答案的乘积为什么好验算"
     upstreamTitle := some "36.1｜定理"
     intro := "固定一个质数，两份分解中分别有 i、j 张。较少张与较多张合起来一共多少？再证明最大公约数乘最小公倍数，正好等于两个原数的乘积。"
-    conclusion := "对正整数 a、b，gcd(a,b)×lcm(a,b)＝a×b。于是可先用辗转相除算 gcd，再把 a×b 除以它求 lcm。"
+    conclusion := "对正整数 a、b，最大公约数 × 最小公倍数＝a×b。于是可先用辗转相除算最大公约数，再把 a×b 除以它求最小公倍数。"
     prelude := classroom
     context := #["i j a b : Nat"]
     challenge := challenge% (i j a b : Nat) :
@@ -1146,7 +1146,7 @@ def level49 : Level := withMethods (withMoves {
   ] (wrongMoves := #[{id := "other", label := "直接用原两数的积当最小值", code := "have wrong : Nat.lcm 180 48=180*48 := by decide"}])) "取足质因数" "从两数各取必须保留的最高质数幂，再检查最小性。" #[
     {
       name := "先求最大公约数"
-      tip := "复用前面已经证明的 12，通过两个答案的乘积还原 lcm。"
+      tip := "复用前面已经证明的 12，通过两个答案的乘积还原最小公倍数。"
       steps := #[
         ("把两数乘积除以最大公约数", "have formula := Nat.lcm_eq_mul_div 180 48"),
         ("取回第 229K 关的最大公约数，完成整除", "exact formula.trans (congrArg (fun g => 180*48/g) PMath.gcdExample)")

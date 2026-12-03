@@ -1,6 +1,7 @@
 .DS_Store
 /.lake/
 /node_modules/
+/tests/node_modules/
 /dist/
 /.pmath-build-*/
 /__pycache__/

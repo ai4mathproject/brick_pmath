@@ -54,7 +54,7 @@ def level03 : Level := withMoves {
     title := "第 183 关 · 钟面上的完整一圈"
     upstreamTitle := some "游戏拓展"
     intro := "时钟从 10 点再走 29 小时，钟面指向几点？"
-    conclusion := "39 和 3 除以 12 余数相同，写成 39 ≡ 3 (mod 12)。"
+    conclusion := "39 和 3 除以 12 余数相同，可以说它们每十二个一组，剩下的个数相同。"
     prelude := classroom
     challenge := challenge% :
       ∃ cycles : Nat, (12*cycles≤10+29 ∧ 10+29<12*(cycles+1)) ∧

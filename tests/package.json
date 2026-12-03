@@ -1,0 +1,7 @@
+{
+  "name": "brick-pmath-student-checks",
+  "private": true,
+  "type": "module",
+  "scripts": {"test": "node --test student.test.mjs"},
+  "devDependencies": {"linkedom": "0.18.12"}
+}

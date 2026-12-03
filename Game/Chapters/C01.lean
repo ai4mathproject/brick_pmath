@@ -9,7 +9,7 @@ def level01 : Level := withMoves {
     id := "pm-01-1"
     title := "第 1 关 · 把十格盒装满"
     upstreamTitle := some "1.1"
-    intro := "九颗珠子又来一颗，装满一盒需要几颗？"
+    intro := "盒里有九颗珠子，盒外还有一颗。怎样让十格盒刚好装满？"
     conclusion := "十颗换一盒，数量保持相等。"
     prelude := classroom
     challenge := challenge% :
@@ -19,7 +19,7 @@ def level01 : Level := withMoves {
         pm_finish full : Nat where full=9+gap using 10
     hints := #[hint "一盒有十格，数一数还空几格。", correction "一盒有十格，数一数还空几格。"]
     readings := #[
-      {lang := "zh", title := "开始这一章", body := "先从左到右数珠子，每碰一颗就报下一个数。一排十颗可收进一个盒子。你可以用同样多的散珠换回盒子。点击「补上空格」，选择要补几颗；再用下一块积木数整盒。每块积木都会检查这一步。以后遇到字母，也可以选中文理由来拼证明。"},
+      {lang := "zh", title := "开始这一章", body := "先从左到右数珠子，每碰一颗就报下一个数。一排十颗可收进一个盒子。你可以用同样多的散珠换回盒子。一格放一颗，空几格就还能放几颗。"},
       {lang := "zh", title := "在图上试一试", body := "```\n● ● ● ● ●\n● ● ● ● □   + ●\n```"}
     ]
   } #[
@@ -117,7 +117,7 @@ def level06 : Level := withMoves {
     id := "pm-01-6"
     title := "第 6 关 · 九加四先凑十"
     upstreamTitle := some "1.3"
-    intro := "9＋4。把 4 拆成 1 和几，能先凑十？把剩余的那一堆暂时叫作 r。最后用一张换位值的卡和一张分组卡，说明这招对任何大小的余堆都有效。"
+    intro := "盒里有九颗，盒外有四颗。先凑满一盒，再数剩下的。盒外剩得更多时，为什么还能用这个办法？"
     conclusion := "9＋4＝(9＋1)＋3。"
     prelude := classroom
     challenge := challenge% :

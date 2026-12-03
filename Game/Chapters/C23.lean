@@ -633,7 +633,7 @@ def level29 : Level := withMethods (withMoves {
     id := "pm-23-29"
     title := "第 149A 关 · 鸡兔同笼，同一题三种走法"
     upstreamTitle := some "游戏拓展（二元一次方程组）｜定理"
-    intro := "用两张已知卡“12 个头、34 条腿”说明只能有 7 只鸡、5 只兔。可以从全鸡开始，也可以从全兔倒推，或把鸡数换成“12 减兔数”。"
+    intro := "笼里只有鸡和兔。数一数，共有 12 个头、34 条腿。鸡和兔各有几只？怎样知道这是唯一的答案？"
     conclusion := "同一组方程可以由不同方向消元。7＋5＝12，2×7＋4×5＝34。"
     prelude := classroom
     context := #["c r : Nat", "heads : c+r=12", "legs : 2*c+4*r=34"]

@@ -8,6 +8,8 @@ import {join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {gunzipSync, gzipSync} from 'node:zlib';
 
+import {installStudentUI} from './scripts/build-student.mjs';
+
 const root = fileURLToPath(new URL('.', import.meta.url));
 const installedEngine = join(root, 'node_modules/lean4bricks');
 const run = (cmd,args) => execFileSync(cmd,args,{cwd:root,stdio:'inherit'});
@@ -91,6 +93,7 @@ try {
   run(process.execPath,[join(engine,'scripts/build-static.mjs'),'--game',staging]);
   const site=join(staging,'dist');
   await coursePack(engine,site,levels);
+  await installStudentUI(root,site,levels);
   const replacing=await exists(live);
   if (replacing) await rename(live,previous);
   try { await rename(site,live); }
