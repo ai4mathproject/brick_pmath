@@ -1,0 +1,15 @@
+.brick-game .rewrite-controls { display:inline-flex; align-items:center; flex-wrap:wrap; gap:.3rem; min-width:0; max-width:100%; flex:1; }
+.brick-game .rewrite-rule-select { flex:0 1 auto; max-width:100%; min-width:0; }
+.brick-game .rewrite-position,.brick-game .rewrite-number { max-width:100%; padding:.25rem; border:1px solid var(--line); border-radius:.35rem; font:inherit; font-size:.8rem; color:var(--ink); background:var(--panel); }
+.brick-game .rewrite-number { width:4rem; }
+.brick-game button.rewrite-disclosure { margin-inline-start:auto; padding:.2rem .4rem; border:0; background:transparent; color:inherit; font:inherit; cursor:pointer; }
+.brick-game .rewrite-extra { min-width:0; max-width:100%; font-size:.82rem; }
+.brick-game .rewrite-comparison { display:flex; align-items:baseline; flex-wrap:wrap; gap:.15rem .5rem; padding:.3rem 0; }
+.brick-game .rewrite-comparison code { white-space:pre-wrap; overflow-wrap:anywhere; }
+.brick-game .rewrite-status {color:inherit;}
+@media(pointer:coarse) { .brick-game button.rewrite-disclosure { min-width:44px;min-height:44px; } }
+.brick-game .rewrite-palette-title { display:flex; align-items:center; flex-wrap:wrap; gap:.35rem; width:100%; min-width:0; }
+
+.brick-game .rewrite-instance { flex-basis:100%; }
+
+.brick-game .rewrite-number-field { display:inline-flex; align-items:baseline; gap:.2rem; }
