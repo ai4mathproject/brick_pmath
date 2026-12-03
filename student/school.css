@@ -810,3 +810,36 @@ button:enabled:active {
   border-left: 3px solid #96ac8d;
   color: #3d614f;
 }
+
+.place-ledger {
+  width: 100%;
+  max-width: 600px;
+  table-layout: fixed;
+  border-collapse: collapse;
+  background: #fffcf2;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.place-ledger th, .place-ledger td {
+  padding: .4em .45em;
+  border: 1px solid #adbd9f;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.place-ledger thead th { background: #dcead5; font-size: .88rem; }
+.place-ledger th:first-child { width: 34%; text-align: start; }
+.place-ledger tbody th { font-size: .87rem; color: #415a4a; }
+.place-entry { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 10px 15px; }
+.place-field { display: grid; gap: 4px; font-size: .93rem; font-weight: 700; }
+.place-field input {
+  width: 5.5em;
+  min-height: 46px;
+  border: 1.5px solid #79977d;
+  background: #fff;
+  color: var(--ink);
+  padding: 5px 10px;
+  font: inherit;
+  font-size: 1.12rem;
+}
+.unit-progress { color: #3a654c; font-weight: 650; }
+.stage-title { padding: .8em .15em .2em; margin: 0; font-size: 1.1rem; }

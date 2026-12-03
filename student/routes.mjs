@@ -7,11 +7,13 @@ export function choiceKey(value) {
 
 export function numberText(value) {
   return String(value).trim().replace(/[０-９]/gu,c=>String.fromCharCode(c.charCodeAt(0)-0xfee0))
-    .replaceAll('−','-').replaceAll('－','-').replaceAll('／','/').replaceAll('．','.');
+    .replaceAll('，',',').replaceAll('−','-').replaceAll('－','-').replaceAll('／','/').replaceAll('．','.');
 }
 
 export function numericInput(value, kind) {
   const text=numberText(value);
+  if(kind==='columns')return /^\d{1,8},\d{1,8}$/u.test(text)?'('+text+')':null;
+  if(kind==='digits')return /^\d{1,8}$/u.test(text)?'['+[...text].join(',')+']':null;
   if (!kind || !/^-?\d{1,8}(?:\.\d{1,8}|\/[1-9]\d{0,7})?$/u.test(text)) return null;
   if (kind==='whole' && !/^\d+$/u.test(text)) return null;
   if (kind==='signed' && !/^-?\d+$/u.test(text)) return null;
@@ -22,7 +24,19 @@ export function numericInput(value, kind) {
   return text;
 }
 
-export function inputKind(block) {
+const positionFields={
+  'pm-01-30':{'move-1':['百的份数','十的份数'],'move-2':['十的份数','一的份数']},
+  'pm-01-31':{'move-2':['标准数牌'],'move-3':['零的数牌']},
+  'pm-11-13':{'move-1':['五的份数','一的份数'],'move-2':['五进制的差'],'move-3':['五进制的和']}
+};
+
+export function entryFields(id, move) {
+  return positionFields[id]?.[move];
+}
+
+export function inputKind(block, levelId) {
+  const fields=entryFields(levelId,block.id);
+  if(fields)return fields.length===2?'columns':'digits';
   const m=/^pm_(?:step|finish)\s+\S+\s*:\s*(Nat × Nat|Nat|Int|Rat)\s+where /u.exec(block.code);
   if (!m) return null;
   if (m[1]==='Nat × Nat') {
@@ -102,7 +116,7 @@ export function expandTrail(level, plan, actions, builtInStep) {
     let arg='';
     const free=Object.hasOwn(action,'number');
     if (free) {
-      arg=numericInput(action.number,inputKind(b));
+      arg=numericInput(action.number,inputKind(b,level.id));
       if (arg===null) return null;
     } else if (b.args) {
       arg=b.args.find(o=>choiceKey(o.value)===action.choice)?.value;

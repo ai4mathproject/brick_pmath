@@ -15,10 +15,12 @@ async function openSchool() {
     try {storage=window.localStorage;} catch { /* Keep playing in memory. */ }
     await mountSchool(root,catalog,{
       storage, readLevel:()=>new URL(window.location.href).searchParams.get('level'),
-      writeLevel(id,replace=false) {
+      readPath:()=>new URL(window.location.href).searchParams.get('path'),
+      writeLevel(id,replace=false,path) {
         const url=new URL(window.location.href);
-        if(url.searchParams.get('level')===id) return;
+        if(url.searchParams.get('level')===id && url.searchParams.get('path')===path) return;
         url.searchParams.set('level',id);
+        url.searchParams.set('path',path);
         if(replace)window.history.replaceState(window.history.state,'',url);
         else window.history.pushState(null,'',url);
       },

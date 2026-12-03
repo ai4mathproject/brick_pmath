@@ -1,3 +1,5 @@
+import {placeScene, placeCopy} from './place-value.mjs';
+
 // Mathematical manipulatives. Counts change only after a checked move.
 function node(doc,tag,cls,text) {
   const n=doc.createElement(tag); if(cls)n.className=cls; if(text!==undefined)n.textContent=text; return n;
@@ -45,6 +47,25 @@ function readAnswer(lesson,actions,id) {
 }
 
 export function workboard(doc,l,actions,route,putOne) {
+  const scene=placeScene(l.id,actions);
+  if(scene) {
+    const board=group(doc,scene.title);
+    const table=node(doc,'table','place-ledger');
+    const head=node(doc,'thead'), header=node(doc,'tr');
+    for(const title of ['记录',...scene.columns]) {
+      const cell=node(doc,'th','',title);cell.scope='col';header.append(cell);
+    }
+    head.append(header);table.append(head);
+    const body=node(doc,'tbody');
+    for(const [label,...values] of scene.rows) {
+      const row=node(doc,'tr'), name=node(doc,'th','',label);name.scope='row';row.append(name);
+      for(const value of values)row.append(node(doc,'td','',value));
+      body.append(row);
+    }
+    table.append(body);board.append(table);
+    if(scene.caption)board.append(node(doc,'p','mat-caption',scene.caption));
+    return board;
+  }
   const did=id=>actions.some(a=>a.id===id);
   const final=did('move-3');
   if(l.id==='pm-01-1' || l.id==='pm-01-6' || l.id==='pm-01-7') {
@@ -218,6 +239,8 @@ const cards={
   ]
 };
 export function copyFor(level,id) {
+  const place=placeCopy(level.id,id);
+  if(place)return place;
   if(level.id==='pm-01-6'&&id==='reason-6')return ['怎样移动括号，让盒里先凑成十？','9 ＋ (1 ＋ □) ＝ (9 ＋ 1) ＋ □，珠子一颗也没变。'];
   const m=/^move-(\d+)$/u.exec(id);
   return m?cards[level.id]?.[Number(m[1])-1]:undefined;

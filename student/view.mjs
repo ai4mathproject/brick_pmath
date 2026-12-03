@@ -1,4 +1,4 @@
-import {remainingTurns} from './routes.mjs';
+import {numberText, remainingTurns} from './routes.mjs';
 import {workboard, copyFor, chickenStep} from './boards.mjs';
 
 function el(doc,tag,cls,content) {
@@ -33,22 +33,37 @@ function mapView(doc,catalog,s,passed,c) {
   const wrapper=el(doc,'div','map-page');
   wrapper.append(el(doc,'h1','','选一关'));
   const filter=el(doc,'div','map-filter'), select=el(doc,'select');
-  select.setAttribute('aria-label','选择章节');
+  const inUnit=s.mapUnit==='unit1';
+  select.setAttribute('aria-label','选择学习单元或教材章节');
+  const unitOption=el(doc,'option','','第一单元 · '+catalog.firstUnit.title);
+  unitOption.value='unit1';unitOption.selected=inUnit;select.append(unitOption);
   catalog.units.forEach((u,i)=>{const opt=el(doc,'option','',u.title);opt.value=i;if(s.mapUnit===i)opt.selected=true;select.append(opt);});
-  select.addEventListener('change',()=>c.unit(Number(select.value)));
+  select.addEventListener('change',()=>c.unit(select.value==='unit1'?'unit1':Number(select.value)));
   filter.append(select);
   const form=el(doc,'form','find'),input=el(doc,'input');input.type='search';
-  input.value=s.search;input.placeholder='关号或题名';input.setAttribute('aria-label','按关号或题名查找');input.setAttribute('data-find','');
+  input.value=s.search;input.placeholder=inUnit?'本单元关号或题名':'全书题号或题名';input.setAttribute('aria-label',input.placeholder);input.setAttribute('data-find','');
   const find=el(doc,'button','plain','查找');find.type='submit';
   form.append(input,find);form.addEventListener('submit',e=>{e.preventDefault();c.search(input.value.trim());});filter.append(form);
   wrapper.append(filter);
   const query=s.search.toUpperCase(), numeric=/^\d+[A-Z]?$/u.test(query);
-  const visible=query?catalog.lessons.filter(l=>numeric?l.number===query:(l.title+' '+l.question).toUpperCase().includes(query))
-    :catalog.lessons.filter(l=>l.unit===s.mapUnit);
+  const pool=inUnit?s.unitLessons:catalog.lessons;
+  const numberFor=l=>inUnit?String(s.unitLessons.indexOf(l)+1):l.number;
+  const visible=pool.filter(l=>query?
+    (numeric?numberFor(l)===query:(l.title+' '+l.question).toUpperCase().includes(query)):
+    (inUnit||l.unit===s.mapUnit));
+  if(inUnit) {
+    const count=s.unitLessons.filter(l=>passed.has(l.id)).length;
+    wrapper.append(el(doc,'p','unit-progress','本单元已过 '+count+' / '+s.unitLessons.length+' 关'));
+  }
   const ul=el(doc,'ul','map-list');
   for(const l of visible) {
-    const li=el(doc,'li');const item=button(doc,'',()=>c.open(l.id),'map-item');
-    item.append(el(doc,'span','map-num',l.number),el(doc,'strong','',l.title));
+    const li=el(doc,'li');
+    if(inUnit && !query) {
+      const stage=catalog.firstUnit.stages.find(stage=>stage.ids[0]===l.id);
+      if(stage)li.append(el(doc,'h2','stage-title',stage.title));
+    }
+    const item=button(doc,'',()=>c.open(l.id,true,inUnit?'unit1':'book'),'map-item');
+    item.append(el(doc,'span','map-num',numberFor(l)),el(doc,'strong','',l.title));
     if(passed.has(l.id))item.append(el(doc,'span','flag','已过关'));
     else if(l.id===s.lesson.id)item.append(el(doc,'span','flag','正在玩'));
     li.append(item);ul.append(li);
@@ -78,6 +93,30 @@ function helpers(doc,catalog,s,c) {
   }
   return box;
 }
+function placeEntry(doc,move,play,disabled,state) {
+  const form=el(doc,'form','place-entry');
+  const values=state.entry?.id===move.id?state.entry.number.split(','):[];
+  const inputs=move.fields.map((name,i)=>{
+    const label=el(doc,'label','place-field');
+    const input=el(doc,'input');
+    input.type='text';input.inputMode='numeric';input.maxLength=8;input.value=values[i]||'';
+    input.setAttribute('aria-label',name);input.autocomplete='off';input.disabled=disabled;
+    label.append(el(doc,'span','',name),input);form.append(label);
+    return input;
+  });
+  form.addEventListener('input',()=>{
+    const number=numberText(inputs.map(input=>input.value.trim()).join(','));
+    if(/^[\d,]{0,17}$/u.test(number))state.entry={id:move.id,number};
+  });
+  const send=el(doc,'button','solid','核对我的记录');
+  send.type='submit';send.disabled=disabled;form.append(send);
+  form.addEventListener('submit',event=>{
+    event.preventDefault();
+    play({id:move.id,number:inputs.map(input=>input.value.trim()).join(',')});
+  });
+  return form;
+}
+
 function choicePanel(doc,s,c,ids) {
   const l=s.lesson, panel=el(doc,'section','choice-panel'), chosen=s.route!==null;
   if(!chosen) {
@@ -122,8 +161,12 @@ function choicePanel(doc,s,c,ids) {
       answers.append(button(doc,label,()=>c.play({id:m.id}),'answer reason',disabled));
     }
   }
-  panel.append(answers);
-  if(move?.input) {
+  if(move?.fields) {
+    panel.append(placeEntry(doc,move,c.play,disabled,s));
+    const options=el(doc,'details','free');
+    options.append(el(doc,'summary','','看看可选的记录'),answers);panel.append(options);
+  } else panel.append(answers);
+  if(move?.input && !move.fields) {
     const detail=el(doc,'details','free');detail.append(el(doc,'summary','','自己填一个数'));
     const form=el(doc,'form','number-form'), input=el(doc,'input');
     input.type='text';input.inputMode=move.input==='whole'?'numeric':'text';input.maxLength=18;
@@ -172,7 +215,14 @@ export function drawSchool(root,catalog,s,passed,c) {
     return;
   }
   const page=el(doc,'article','lesson-page');
-  const hero=el(doc,'header','problem');hero.append(el(doc,'p','crumb',catalog.units[l.unit].title+'　/　第 '+l.number+' 关'),
+  const inUnit=s.path==='unit1';
+  const sequence=inUnit?s.unitLessons:catalog.lessons;
+  const index=sequence.indexOf(l), next=sequence[index+1], prev=sequence[index-1];
+  const goTo=lesson=>c.open(lesson.id,true,s.path);
+  const stage=inUnit && catalog.firstUnit.stages.find(section=>section.ids.includes(l.id));
+  const crumb=inUnit?'第一单元 · '+catalog.firstUnit.title+'　/　'+stage.title+'　/　第 '+(index+1)+' 关（共 '+sequence.length+' 关）':
+    catalog.units[l.unit].title+'　/　教材第 '+l.number+' 关';
+  const hero=el(doc,'header','problem');hero.append(el(doc,'p','crumb',crumb),
     el(doc,'h1','',l.title),el(doc,'p','question',l.question));page.append(hero);
   const layout=el(doc,'div','bench-layout'), desk=el(doc,'div','desk');
   const remaining=s.route!==null?remainingTurns(l.routes[s.route].turns,s.actions):[];
@@ -190,14 +240,15 @@ export function drawSchool(root,catalog,s,passed,c) {
   if(s.note)message.append(el(doc,'span','',s.note));
   if(s.retry)message.append(button(doc,'再试一次',c.retry,'plain'));
   desk.append(message);
-  const index=catalog.lessons.indexOf(l),next=catalog.lessons[index+1],prev=catalog.lessons[index-1];
-  if(s.done)desk.append(button(doc,next?'去下一关 →':'回到选关',next?()=>c.open(next.id):c.map,'solid next'));
+  if(s.done)desk.append(button(doc,next?'去下一关 →':inUnit?'查看本单元进度':'回到选关',
+    next?()=>goTo(next):c.map,'solid next'));
   desk.append(helpers(doc,catalog,s,c));
   layout.append(desk,notebook(doc,s,c));page.append(layout);
   const footer=el(doc,'nav','lesson-nav');footer.setAttribute('aria-label','翻关');
-  if(prev)footer.append(button(doc,'← 上一关',()=>c.open(prev.id),'text-button'));
-  footer.append(button(doc,'章节选关',c.map,'text-button'));
-  if(next&&!s.done)footer.append(button(doc,'下一关 →',()=>c.open(next.id),'text-button'));
+  if(prev)footer.append(button(doc,'← 上一关',()=>goTo(prev),'text-button'));
+  footer.append(button(doc,inUnit?'本单元选关':'章节选关',c.map,'text-button'));
+  if(next&&!s.done)footer.append(button(doc,'下一关 →',()=>goTo(next),'text-button'));
+  if(!inUnit)footer.append(button(doc,'进入第一单元',()=>c.open(s.unitLessons[0].id,true,'unit1'),'text-button'));
   if(s.saveTrouble)footer.append(el(doc,'span','','这次进度暂时只能记在当前页面。'));
   page.append(footer);content.append(page);
   const latest=s.actions.at(-1);
