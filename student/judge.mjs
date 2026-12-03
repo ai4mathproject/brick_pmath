@@ -51,7 +51,7 @@ export function createJudge(compile=check, reset=dispose) {
           const b=level.blocks.find(b=>b.id===s.id);
           if(!b.args) {actions.push({id:s.id});continue;}
           if(b.args.some(a=>a.value===s.argument)) actions.push({id:s.id,choice:choiceKey(s.argument)});
-          else if(numericInput(s.argument,inputKind(b))===s.argument) actions.push({id:s.id,number:s.argument});
+          else if(numericInput(s.argument,inputKind(b,id))===s.argument) actions.push({id:s.id,number:s.argument});
           else {valid=false;break;}
         }
         if(valid && actions.length && expandTrail(level,plan,actions,builtInStep)?.join('\n')===source)

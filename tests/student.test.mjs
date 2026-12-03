@@ -40,8 +40,8 @@ test('student document and public data contain only classroom content',async()=>
   assert.match(html,/student\/start\.mjs/u);
   assert.doesNotMatch(html,/main\.js|ui\/game|textarea/u);
   assert.doesNotMatch(html,forbidden);assert.match(studio,/main\.js/u);
-  assert.equal(catalog.lessons.length,569);assert.equal(catalog.units.length,42);
-  assert.deepEqual(Object.keys(catalog).sort(),['lessons','notes','units']);
+  assert.equal(catalog.lessons.length,574);assert.equal(catalog.units.length,42);
+  assert.deepEqual(Object.keys(catalog).sort(),['firstUnit','lessons','notes','units']);
   assert.doesNotMatch(JSON.stringify(catalog),forbidden);
   assert.doesNotMatch(JSON.stringify(catalog),/"(?:code|goalStates|theoremHeader|diagnostics|prelude|fixtures|statement|context|source|argument|value)":/u);
   assert.equal(catalog.lessons.filter(l=>l.routes.length>1).length,8);
@@ -65,7 +65,7 @@ test('all published mathematical solutions round-trip through child actions and 
       /^(?:(?:intro|rintro|rename_i)\s+.+|constructor|refine ⟨\?_(?:,\s*\?_)+⟩)$/u.test(part))),l.id);
     total++;
   }
-  assert.equal(total,590);
+  assert.equal(total,595);
   assert.equal(numericInput('1/3','fraction'),'(1,3)');assert.equal(numericInput('exact 1','whole'),null);
 });
 
@@ -160,7 +160,7 @@ test('map, hints, network retry, stale replies and hostile save text stay in the
   const pending=h.controls.play(action(beadId,'move-1','1'));assert.ok(h.root.querySelector('.answer:disabled'));
   await h.controls.open('pm-01-2');settle('complete');await pending;
   assert.equal(h.root.querySelectorAll('.receipt li').length,0);assert.ok(!h.root.querySelector('.finished'));
-  h.find('button','选关').click();assert.equal(h.root.querySelectorAll('select option').length,42);
+  h.find('button','选关').click();assert.equal(h.root.querySelectorAll('select option').length,43);
   h.controls.search('149A');assert.equal(h.root.querySelectorAll('.map-item').length,1);
   assert.match(h.root.querySelector('.map-item').textContent,/鸡兔同笼/u);
   h.controls.unit(41);assert.ok(h.root.querySelectorAll('.map-item').length);h.controls.closeMap();
@@ -174,7 +174,7 @@ test('map, hints, network retry, stale replies and hostile save text stay in the
 });
 
 
-test('all 590 authored routes can be played using the controls shown to students',{timeout:360000},async()=>{
+test('all authored routes can be played using the controls shown to students',{timeout:360000},async()=>{
   const {chickenStep}=await import('../dist/student/boards.mjs');
   const checker=await createNodeChecker();
   const judge=createJudge(checker.check,checker.dispose);
@@ -204,7 +204,7 @@ test('all 590 authored routes can be played using the controls shown to students
         completed++;
       }
     }
-    assert.equal(completed,590);
+    assert.equal(completed,595);
   } finally {await checker.dispose();}
 });
 
@@ -221,4 +221,132 @@ test('different tabs retain completed levels and separate method drafts',async()
   await left.controls.play({id:'reason-1'});await right.controls.play({id:'method-2-1'});
   const saved=JSON.parse(shared.getItem(key)).drafts['pm-23-29'];
   assert.deepEqual(saved.paths[0],[{id:'reason-1'}]);assert.deepEqual(saved.paths[1],[{id:'method-2-1'}]);
+});
+
+const pathIds=catalog.firstUnit.stages.flatMap(stage=>stage.ids);
+const firstId='pm-01-30', finalId='pm-11-13';
+
+test('unit and textbook have independent navigation and share unchanged lesson identities',async()=>{
+  assert.deepEqual(catalog.firstUnit.stages.map(s=>s.ids.length),[4,7,6,5,3]);
+  assert.equal(pathIds.length,25);
+  assert.equal(new Set(pathIds).size,25);
+  assert.ok(!pathIds.includes(beadId));
+  const store=storage({[key]:JSON.stringify({current:beadId,passed:[beadId]})});
+  const h=await mount(null,{storage:store});
+  assert.equal(h.root.querySelector('h1').textContent,get(firstId).title);
+  assert.match(h.root.querySelector('.crumb').textContent,/第 1 关（共 25 关）/u);
+  assert.match(h.root.querySelector('.tally').textContent,/已过 1 关/u);
+  assert.ok(!h.root.querySelector('.ten-frame'));
+  h.controls.map();
+  assert.equal(h.root.querySelectorAll('.stage-title').length,5);
+  assert.equal(h.root.querySelectorAll('.map-item').length,25);
+  assert.match(h.root.querySelector('.unit-progress').textContent,/0 \/ 25/u);
+  h.controls.search('2');
+  assert.equal(h.root.querySelectorAll('.map-item').length,1);
+  assert.match(h.root.querySelector('.map-item').textContent,/好几种拆法/u);
+  h.controls.closeMap();
+  await h.controls.open('pm-04-2',true,'book');
+  assert.match(h.root.querySelector('.crumb').textContent,/教材第 36 关/u);
+  h.find('button','下一关 →').click();
+  assert.equal(h.root.querySelector('h1').textContent,get('pm-04-3').title);
+  await h.controls.open('pm-04-2',true,'unit1');
+  assert.match(h.root.querySelector('.crumb').textContent,/第 5 关/u);
+  h.find('button','下一关 →').click();
+  assert.equal(h.root.querySelector('h1').textContent,get('pm-04-4').title);
+  const resume=await mount(null,{storage:store});
+  assert.match(resume.root.querySelector('.crumb').textContent,/第 6 关/u);
+  const old=await mount(beadId,{storage:store});
+  assert.ok(old.root.querySelector('.ten-frame'));
+  old.find('button','进入第一单元').click();
+  assert.equal(old.root.querySelector('h1').textContent,get(firstId).title);
+  const link=await mount(null,{storage:store,readPath:()=> 'unit1'});
+  assert.match(link.root.querySelector('.crumb').textContent,/第 1 关/u);
+});
+
+test('pupils can construct and correct their own records and finish the complete unit with the real checker',{timeout:240000},async()=>{
+  const checker=await createNodeChecker(),judge=createJudge(checker.check,checker.dispose);
+  try {
+    const store=storage();
+    const h=await mount(null,{storage:store,assess:judge.assess});
+    async function enter(values,accepted) {
+      const form=h.root.querySelector('.place-entry');
+      assert.ok(form,'entry form');
+      const inputs=[...form.querySelectorAll('input')];
+      assert.equal(inputs.length,values.length);
+      const before=h.root.querySelectorAll('.receipt li').length;
+      inputs.forEach((input,i)=>{input.value=values[i];});
+      form.dispatchEvent(new h.document.defaultView.Event('submit',{bubbles:true,cancelable:true}));
+      await waitFor(()=>accepted?h.root.querySelectorAll('.receipt li').length===before+1:
+        h.root.querySelector('.message.try')&&!h.root.querySelector('.place-entry button:disabled'));
+    }
+    await enter(['4','10'],false);
+    assert.match(h.root.querySelector('.message').textContent,/502/u);
+    assert.deepEqual([...h.root.querySelectorAll('.place-entry input')].map(e=>e.value),['4','10']);
+    assert.equal(h.root.querySelectorAll('.place-ledger tbody tr').length,2);
+    await enter(['３','１０'],true);
+    assert.equal(h.root.querySelectorAll('.place-ledger tbody tr').length,3);
+    await enter(['10','12'],false);
+    assert.match(h.root.querySelector('.message').textContent,/412/u);
+    await enter(['9','12'],true);
+    const resumed=await mount(firstId,{storage:store,assess:judge.assess});
+    assert.equal(resumed.root.querySelectorAll('.receipt li').length,2);
+    await h.controls.play(action(firstId,'move-3','已经拆给个位的一个十'));
+    assert.ok(h.root.querySelector('.finished'));
+    for(const [i,id] of pathIds.entries()) {
+      assert.equal(h.root.querySelector('h1').textContent,get(id).title,id);
+      assert.ok(h.root.querySelector('.place-ledger'),id+' has a mathematical work surface');
+      assert.match(h.root.querySelector('.crumb').textContent,new RegExp('第 '+(i+1)+' 关'));
+      const raw=levels.find(l=>l.id===id), path=routeFor(raw,raw.fixtures.valid[0]);
+      if(i>0 && id!==finalId) {
+        for(const a of path.actions) {
+          if(id==='pm-01-31'&&a.id==='move-2'){
+            await enter(['0402'],false);await enter(['402'],true);
+          } else if(id==='pm-01-31'&&a.id==='move-3') {
+            await enter(['00'],false);await enter(['0'],true);
+          } else await h.controls.play(a);
+        }
+      }
+      if(id===finalId) {
+        await enter(['5','7'],false);await enter(['4','7'],true);
+        await enter(['118'],false);assert.match(h.root.querySelector('.message').textContent,/每一位|0、1、2、3、4/u);
+        await enter(['113'],true);await enter(['302'],true);
+      }
+      assert.ok(h.root.querySelector('.finished'),id);
+      assert.doesNotMatch(h.root.innerHTML,forbidden);
+      if(i<24)h.find('button','去下一关 →').click();
+    }
+    h.find('button','查看本单元进度').click();
+    assert.match(h.root.querySelector('.unit-progress').textContent,/25 \/ 25/u);
+    assert.equal(h.root.querySelectorAll('.map-item .flag').length,25);
+  } finally {await checker.dispose();}
+});
+
+test('the deployed entry encodes the active unit in navigation and handles Back',async()=>{
+  const {document}=parseHTML('<html><body><main id="school"></main></body></html>');
+  const root=document.querySelector('main');
+  const location={href:'https://example.test/brick_pmath/?path=unit1'};
+  let previous=null,back;
+  const win={location,localStorage:storage(),addEventListener(type,fn){if(type==='popstate')back=fn;},
+    history:{state:null,replaceState(state,title,url){location.href=url.href;},
+      pushState(state,title,url){previous=location.href;location.href=url.href;}}};
+  const saved={document:globalThis.document,window:globalThis.window,fetch:globalThis.fetch};
+  try {
+    globalThis.document=document;globalThis.window=win;
+    globalThis.fetch=async url=>{
+      assert.ok(String(url).endsWith('/student/lessons.json'));
+      return new Response(JSON.stringify(catalog),{headers:{'Content-Type':'application/json'}});
+    };
+    await import('../dist/student/start.mjs?unit-entry-test');
+    await waitFor(()=>root.querySelector('.place-entry'));
+    assert.equal(new URL(location.href).searchParams.get('level'),firstId);
+    [...root.querySelectorAll('button')].find(b=>b.textContent==='下一关 →').click();
+    assert.equal(new URL(location.href).searchParams.get('level'),'pm-01-31');
+    assert.equal(new URL(location.href).searchParams.get('path'),'unit1');
+    location.href=previous;await back();
+    assert.equal(root.querySelector('h1').textContent,get(firstId).title);
+  } finally {
+    for(const [name,value] of Object.entries(saved)){
+      if(value===undefined)delete globalThis[name];else globalThis[name]=value;
+    }
+  }
 });

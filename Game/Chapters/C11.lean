@@ -1,4 +1,4 @@
-import Game.Support
+import Game.Chapters.PlaceValue
 
 /-! 第11章　换进制 · §11.1–11.4。改变装满一盒的门槛，再迁移展开与进位。 -/
 
@@ -229,7 +229,7 @@ def world : World where
   prerequisites := #["pm-10"]
   levels := #[
     level01, level07, level02, level10, level03, level08, level04,
-    level11, level05, level09, level06
+    level11, level05, level09, level06, PlaceValue.anyBase, PlaceValue.baseTransfer
   ]
 
 end PrimaryMath.C11

@@ -724,6 +724,37 @@ example :
   pm_step gap : Nat where 9+gap=10 using 1
   pm_finish full : Nat where full=9+gap using 10
 
+/- 第 1A 关 · 402 退位时，那个十去了哪里 · 参考解 -/
+example :
+    ∃ opened : Nat × Nat, (opened.1 + 1 = 4 ∧ 100*opened.1 + 10*opened.2 + 2 = 402) ∧
+    ∃ loose : Nat × Nat, (loose.1 + 1 = opened.2 ∧ loose.2 = 2 + 10 ∧
+      100*opened.1 + 10*loose.1 + loose.2 = 402) ∧
+    ∃ extra : Nat, 402 + extra = 100*opened.1 + 10*opened.2 + loose.2 := by
+  pm_step opened : Nat × Nat where opened.1 + 1 = 4 ∧ 100*opened.1 + 10*opened.2 + 2 = 402 using (3,10)
+  pm_step loose : Nat × Nat where loose.1 + 1 = opened.2 ∧ loose.2 = 2 + 10 ∧ 100*opened.1 + 10*loose.1 + loose.2 = 402 using (9,12)
+  pm_finish extra : Nat where 402 + extra = 100*opened.1 + 10*opened.2 + loose.2 using 10
+
+/- 第 1B 关 · 好几种拆法，几种写法 · 参考解 -/
+example :
+    ∃ ledger : List Nat, (ledger.head? ≠ some 0 ∧ PMath.readIn 10 ledger = 402 ∧
+      ¬ PMath.readsAs 10 ledger 402) ∧
+    ∃ digits : List Nat, (PMath.readsAs 10 digits (PMath.readIn 10 ledger)) ∧
+    ∃ zero : List Nat, PMath.readsAs 10 zero 0 := by
+  pm_step ledger : List Nat where ledger.head? ≠ some 0 ∧ PMath.readIn 10 ledger = 402 ∧ ¬ PMath.readsAs 10 ledger 402 using [3,9,12]
+  pm_step digits : List Nat where PMath.readsAs 10 digits (PMath.readIn 10 ledger) using [4,0,2]
+  pm_finish zero : List Nat where PMath.readsAs 10 zero 0 using [0]
+
+/- 第 1C 关 · 对调两位，差里为什么有九 · 参考解 -/
+example :
+    ∃ pairs : Nat, (pairs + 2 = 5) ∧
+    ∃ gap : Nat, (52 = 25 + gap ∧ gap = pairs*9) ∧
+    ∀ b d : Nat, 10*(b+d)+b = 10*b+(b+d)+9*d := by
+  pm_step pairs : Nat where pairs + 2 = 5 using 3
+  pm_step gap : Nat where 52 = 25 + gap ∧ gap = pairs*9 using pairs*9
+  intro b d
+  rw [Nat.mul_add]
+  omega
+
 /- 第 2 关 · 十三颗怎样装盒 · 参考解 -/
 example :
       ∃ boxes : Nat, (boxes*10≤13 ∧ 13<(boxes+1)*10) ∧
@@ -1771,6 +1802,25 @@ example (b q r : Nat) :
       b*(q+1)+r=b*q+(b+r) := by
   rw [Nat.mul_add, Nat.mul_one]
   rw [Nat.add_assoc]
+
+/- 第 94A 关 · 换一个底数，还能找回最后一位吗 · 参考解 -/
+example (b q u n : Nat) (base : 2 ≤ b) (digit : u < b) (pos : 0 < n) :
+    (b*q+u)%b = u ∧ (b*q+u)/b = q ∧ n/b < n := by
+  have hb : 0 < b := by omega
+  have last : (b*q+u)%b = u := by rw [Nat.mul_add_mod_self_left, Nat.mod_eq_of_lt digit]
+  have left : (b*q+u)/b = q := by rw [Nat.mul_add_div hb, Nat.div_eq_of_lt digit, Nat.add_zero]
+  exact ⟨last, left, Nat.div_lt_self pos (by omega)⟩
+
+/- 第 94B 关 · 把跨零退位搬到五进制 · 参考解 -/
+example :
+    ∃ counts : Nat × Nat, (counts.1+1 = 5 ∧ counts.2 = 2+5 ∧
+      2*25 + 5*counts.1 + counts.2 = PMath.readIn 5 [3,0,2]) ∧
+    ∃ result : List Nat, (PMath.readsAs 5 result (25*(2-1)+5*(counts.1-3)+(counts.2-4))) ∧
+    ∃ checkDigits : List Nat, PMath.readsAs 5 checkDigits
+      (PMath.readIn 5 result + PMath.readIn 5 [1,3,4]) := by
+  pm_step counts : Nat × Nat where counts.1+1 = 5 ∧ counts.2 = 2+5 ∧ 2*25 + 5*counts.1 + counts.2 = PMath.readIn 5 [3,0,2] using (4,7)
+  pm_step result : List Nat where PMath.readsAs 5 result (25*(2-1)+5*(counts.1-3)+(counts.2-4)) using [1,1,3]
+  pm_finish checkDigits : List Nat where PMath.readsAs 5 checkDigits (PMath.readIn 5 result + PMath.readIn 5 [1,3,4]) using [3,0,2]
 
 /- 第 95 关 · 从单位绳取出三份 · 参考解 -/
 example :

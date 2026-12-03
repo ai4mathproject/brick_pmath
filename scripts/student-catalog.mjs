@@ -1,4 +1,5 @@
-import {makePlans, inputKind, choiceKey} from '../student/routes.mjs';
+import {firstUnit} from './first-unit.mjs';
+import {makePlans, inputKind, entryFields, choiceKey} from '../student/routes.mjs';
 
 // Only these classroom fields are serialized. The proof engine has its own data
 // path; declarations, hypotheses, diagnostics, proof bodies and option values
@@ -68,7 +69,8 @@ export function studentCatalog(levels, builtInStep) {
       // A short, familiar equation makes a useful notebook entry. Only simple
       // school notation passes; all other steps retain their authored Chinese label.
       const equation=b.id==='other'?'':simpleRelation(/^have\s+\S+\s*:\s*(.+?)\s*:=/u.exec(b.code)?.[1],names);
-      return {id:b.id,label:clean(b.label),options,input:inputKind(b),...(equation?{equation}:{})};
+      return {id:b.id,label:clean(b.label),options,input:inputKind(b,l.id),
+        ...(entryFields(l.id,b.id)?{fields:entryFields(l.id,b.id)}:{}),...(equation?{equation}:{})};
     });
     const books=[];
     for(const reading of l.readings||[]) {
@@ -108,5 +110,10 @@ export function studentCatalog(levels, builtInStep) {
       else example=own;
     }
   }
-  return {units,notes,lessons};
+  const available=new Set(lessons.map(l=>l.id));
+  const ids=firstUnit.stages.flatMap(stage=>stage.ids);
+  if(new Set(ids).size!==ids.length || ids.some(id=>!available.has(id))) {
+    throw Error('第一单元含重复或不存在的关卡');
+  }
+  return {units,notes,lessons,firstUnit};
 }

@@ -9,7 +9,7 @@ export async function installStudentUI(root, site, levels) {
   const target=join(site,'student');
   await mkdir(target,{recursive:true});
   await writeFile(join(target,'lessons.json'),JSON.stringify(catalog));
-  for(const file of ['start.mjs','app.mjs','view.mjs','boards.mjs','routes.mjs','judge.mjs','school.css']) {
+  for(const file of ['start.mjs','app.mjs','view.mjs','boards.mjs','place-value.mjs','routes.mjs','judge.mjs','school.css']) {
     await copyFile(join(root,'student',file),join(target,file));
   }
   await copyFile(join(site,'index.html'),join(site,'studio.html'));
