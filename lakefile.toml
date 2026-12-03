@@ -1,0 +1,10 @@
+name = "brick_pmath"
+version = "0.1.0"
+defaultTargets = ["Game"]
+
+[[require]]
+name = "lean4bricks"
+path = "node_modules/lean4bricks"
+
+[[lean_lib]]
+name = "Game"

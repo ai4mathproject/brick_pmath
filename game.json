@@ -1,0 +1,5 @@
+{
+  "id": "brick_pmath",
+  "title": "小学数学积木",
+  "leanCourse": {"module": "Game.Course", "declaration": "PrimaryMath.game"}
+}

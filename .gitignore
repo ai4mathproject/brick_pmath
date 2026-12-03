@@ -1,0 +1,12 @@
+.DS_Store
+/.lake/
+/node_modules/
+/dist/
+/.pmath-build-*/
+/__pycache__/
+# Early local planning notes; the maintained lessons are in Game/.
+/推理关.txt
+/数学目标.txt
+/章首讲解.txt
+/课程底稿.txt
+/迁移关.txt
