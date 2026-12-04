@@ -843,3 +843,11 @@ button:enabled:active {
 }
 .unit-progress { color: #3a654c; font-weight: 650; }
 .stage-title { padding: .8em .15em .2em; margin: 0; font-size: 1.1rem; }
+
+.decimal-formula { margin: .2em 0 .8em; }
+.decimal-formula math {
+  margin: .35em 0;
+  font-size: 1.45rem;
+  text-align: left;
+}
+.decimal-formula .mat-caption { margin-top: .25em; }

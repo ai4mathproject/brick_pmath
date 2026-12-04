@@ -224,6 +224,11 @@ export function drawSchool(root,catalog,s,passed,c) {
     catalog.units[l.unit].title+'　/　教材第 '+l.number+' 关';
   const hero=el(doc,'header','problem');hero.append(el(doc,'p','crumb',crumb),
     el(doc,'h1','',l.title),el(doc,'p','question',l.question));page.append(hero);
+  if(inUnit && l.id==='pm-01-30') {
+    const firstStage=catalog.firstUnit.stages[0];
+    const missing=s.unitLessons.find(lesson=>firstStage.ids.includes(lesson.id)&&!passed.has(lesson.id));
+    if(missing)hero.append(button(doc,'先学十进制记数',()=>goTo(missing),'text-button'));
+  }
   const layout=el(doc,'div','bench-layout'), desk=el(doc,'div','desk');
   const remaining=s.route!==null?remainingTurns(l.routes[s.route].turns,s.actions):[];
   const first=l.moves.find(m=>m.id==='move-1');
