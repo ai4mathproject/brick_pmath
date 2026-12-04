@@ -46,10 +46,30 @@ function readAnswer(lesson,actions,id) {
   return a?.number ?? m?.options.find(o=>o.key===a?.choice)?.label;
 }
 
+function decimalExpansion(doc) {
+  const mathNS='http://www.w3.org/1998/Math/MathML';
+  function mathNode(tag,...children) {
+    const element=doc.createElementNS(mathNS,tag);
+    element.append(...children);
+    return element;
+  }
+  const lower=mathNode('mrow',mathNode('mi','i'),mathNode('mo','='),mathNode('mn','0'));
+  const sigma=mathNode('munderover',mathNode('mo','∑'),lower,mathNode('mi','k'));
+  const digit=mathNode('msub',mathNode('mi','d'),mathNode('mi','i'));
+  const unit=mathNode('msup',mathNode('mn','10'),mathNode('mi','i'));
+  const equation=mathNode('math',mathNode('mi','N'),mathNode('mo','='),sigma,digit,mathNode('mo','×'),unit);
+  equation.setAttribute('display','block');
+  equation.setAttribute('aria-label','N 等于从 i 等于零到 k，将每一位的数字乘十的 i 次方，再逐项相加');
+  const box=node(doc,'div','decimal-formula');
+  box.append(equation,node(doc,'p','mat-caption','∑ 表示逐项相加。i 从个位的 0 数到最高位的 k。'));
+  return box;
+}
+
 export function workboard(doc,l,actions,route,putOne) {
   const scene=placeScene(l.id,actions);
   if(scene) {
     const board=group(doc,scene.title);
+    if(scene.decimalFormula)board.append(decimalExpansion(doc));
     const table=node(doc,'table','place-ledger');
     const head=node(doc,'thead'), header=node(doc,'tr');
     for(const title of ['记录',...scene.columns]) {

@@ -1,4 +1,5 @@
 import Game.Chapters.PlaceValue
+import Game.Chapters.Decimal
 
 /-! 第1章　位值制 · §1.1–1.8。先把散珠装盒，再用数位、展开式和数轴表示同一个数。 -/
 
@@ -605,6 +606,7 @@ def world : World where
   prerequisites := #[]
   levels := #[
     level01, PlaceValue.regroup, PlaceValue.standardCard, PlaceValue.swapDigits,
+    Decimal.grouping, Decimal.readBack, Decimal.expansion,
     level02, level22, level03, level04, level23, level05,
     level26, level06, level07, level08, level09, level10, level11,
     level24, level12, level27, level13, level28, level14, level15,

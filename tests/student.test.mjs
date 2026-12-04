@@ -40,7 +40,7 @@ test('student document and public data contain only classroom content',async()=>
   assert.match(html,/student\/start\.mjs/u);
   assert.doesNotMatch(html,/main\.js|ui\/game|textarea/u);
   assert.doesNotMatch(html,forbidden);assert.match(studio,/main\.js/u);
-  assert.equal(catalog.lessons.length,574);assert.equal(catalog.units.length,42);
+  assert.equal(catalog.lessons.length,577);assert.equal(catalog.units.length,42);
   assert.deepEqual(Object.keys(catalog).sort(),['firstUnit','lessons','notes','units']);
   assert.doesNotMatch(JSON.stringify(catalog),forbidden);
   assert.doesNotMatch(JSON.stringify(catalog),/"(?:code|goalStates|theoremHeader|diagnostics|prelude|fixtures|statement|context|source|argument|value)":/u);
@@ -65,7 +65,7 @@ test('all published mathematical solutions round-trip through child actions and 
       /^(?:(?:intro|rintro|rename_i)\s+.+|constructor|refine ⟨\?_(?:,\s*\?_)+⟩)$/u.test(part))),l.id);
     total++;
   }
-  assert.equal(total,595);
+  assert.equal(total,598);
   assert.equal(numericInput('1/3','fraction'),'(1,3)');assert.equal(numericInput('exact 1','whole'),null);
 });
 
@@ -204,7 +204,7 @@ test('all authored routes can be played using the controls shown to students',{t
         completed++;
       }
     }
-    assert.equal(completed,595);
+    assert.equal(completed,598);
   } finally {await checker.dispose();}
 });
 
@@ -224,41 +224,46 @@ test('different tabs retain completed levels and separate method drafts',async()
 });
 
 const pathIds=catalog.firstUnit.stages.flatMap(stage=>stage.ids);
-const firstId='pm-01-30', finalId='pm-11-13';
+const firstId='pm-01-33', regroupId='pm-01-30', finalId='pm-11-13';
 
 test('unit and textbook have independent navigation and share unchanged lesson identities',async()=>{
-  assert.deepEqual(catalog.firstUnit.stages.map(s=>s.ids.length),[4,7,6,5,3]);
-  assert.equal(pathIds.length,25);
-  assert.equal(new Set(pathIds).size,25);
+  assert.deepEqual(catalog.firstUnit.stages.map(s=>s.ids.length),[4,4,7,6,5,3]);
+  assert.deepEqual(pathIds.slice(0,5),[firstId,'pm-01-34','pm-01-18','pm-01-35',regroupId]);
+  assert.equal(pathIds.length,29);
+  assert.equal(new Set(pathIds).size,29);
   assert.ok(!pathIds.includes(beadId));
   const store=storage({[key]:JSON.stringify({current:beadId,passed:[beadId]})});
   const h=await mount(null,{storage:store});
   assert.equal(h.root.querySelector('h1').textContent,get(firstId).title);
-  assert.match(h.root.querySelector('.crumb').textContent,/第 1 关（共 25 关）/u);
+  assert.match(h.root.querySelector('.crumb').textContent,/第 1 关（共 29 关）/u);
   assert.match(h.root.querySelector('.tally').textContent,/已过 1 关/u);
   assert.ok(!h.root.querySelector('.ten-frame'));
   h.controls.map();
-  assert.equal(h.root.querySelectorAll('.stage-title').length,5);
-  assert.equal(h.root.querySelectorAll('.map-item').length,25);
-  assert.match(h.root.querySelector('.unit-progress').textContent,/0 \/ 25/u);
+  assert.equal(h.root.querySelectorAll('.stage-title').length,6);
+  assert.equal(h.root.querySelectorAll('.map-item').length,29);
+  assert.match(h.root.querySelector('.unit-progress').textContent,/0 \/ 29/u);
   h.controls.search('2');
   assert.equal(h.root.querySelectorAll('.map-item').length,1);
-  assert.match(h.root.querySelector('.map-item').textContent,/好几种拆法/u);
+  assert.match(h.root.querySelector('.map-item').textContent,/507 中的零/u);
   h.controls.closeMap();
   await h.controls.open('pm-04-2',true,'book');
   assert.match(h.root.querySelector('.crumb').textContent,/教材第 36 关/u);
   h.find('button','下一关 →').click();
   assert.equal(h.root.querySelector('h1').textContent,get('pm-04-3').title);
   await h.controls.open('pm-04-2',true,'unit1');
-  assert.match(h.root.querySelector('.crumb').textContent,/第 5 关/u);
+  assert.match(h.root.querySelector('.crumb').textContent,/第 9 关/u);
   h.find('button','下一关 →').click();
   assert.equal(h.root.querySelector('h1').textContent,get('pm-04-4').title);
   const resume=await mount(null,{storage:store});
-  assert.match(resume.root.querySelector('.crumb').textContent,/第 6 关/u);
+  assert.match(resume.root.querySelector('.crumb').textContent,/第 10 关/u);
   const old=await mount(beadId,{storage:store});
   assert.ok(old.root.querySelector('.ten-frame'));
   old.find('button','进入第一单元').click();
   assert.equal(old.root.querySelector('h1').textContent,get(firstId).title);
+  const oldOpening=await mount(regroupId,{storage:store,readPath:()=> 'unit1'});
+  assert.match(oldOpening.root.querySelector('.crumb').textContent,/第 5 关/u);
+  oldOpening.find('button','先学十进制记数').click();
+  assert.equal(oldOpening.root.querySelector('h1').textContent,get(firstId).title);
   const link=await mount(null,{storage:store,readPath:()=> 'unit1'});
   assert.match(link.root.querySelector('.crumb').textContent,/第 1 关/u);
 });
@@ -279,25 +284,57 @@ test('pupils can construct and correct their own records and finish the complete
       await waitFor(()=>accepted?h.root.querySelectorAll('.receipt li').length===before+1:
         h.root.querySelector('.message.try')&&!h.root.querySelector('.place-entry button:disabled'));
     }
-    await enter(['4','10'],false);
-    assert.match(h.root.querySelector('.message').textContent,/502/u);
-    assert.deepEqual([...h.root.querySelectorAll('.place-entry input')].map(e=>e.value),['4','10']);
-    assert.equal(h.root.querySelectorAll('.place-ledger tbody tr').length,2);
-    await enter(['３','１０'],true);
-    assert.equal(h.root.querySelectorAll('.place-ledger tbody tr').length,3);
-    await enter(['10','12'],false);
-    assert.match(h.root.querySelector('.message').textContent,/412/u);
-    await enter(['9','12'],true);
-    const resumed=await mount(firstId,{storage:store,assess:judge.assess});
-    assert.equal(resumed.root.querySelectorAll('.receipt li').length,2);
-    await h.controls.play(action(firstId,'move-3','已经拆给个位的一个十'));
-    assert.ok(h.root.querySelector('.finished'));
+    async function checkRegroup() {
+      await enter(['4','10'],false);
+      assert.match(h.root.querySelector('.message').textContent,/502/u);
+      assert.deepEqual([...h.root.querySelectorAll('.place-entry input')].map(e=>e.value),['4','10']);
+      assert.equal(h.root.querySelectorAll('.place-ledger tbody tr').length,2);
+      await enter(['３','１０'],true);
+      assert.equal(h.root.querySelectorAll('.place-ledger tbody tr').length,3);
+      await enter(['10','12'],false);
+      assert.match(h.root.querySelector('.message').textContent,/412/u);
+      await enter(['9','12'],true);
+      const resumed=await mount(regroupId,{storage:store,assess:judge.assess});
+      assert.equal(resumed.root.querySelectorAll('.receipt li').length,2);
+      await h.controls.play(action(regroupId,'move-3','已经拆给个位的一个十'));
+      assert.ok(h.root.querySelector('.finished'));
+    }
     for(const [i,id] of pathIds.entries()) {
       assert.equal(h.root.querySelector('h1').textContent,get(id).title,id);
       assert.ok(h.root.querySelector('.place-ledger'),id+' has a mathematical work surface');
       assert.match(h.root.querySelector('.crumb').textContent,new RegExp('第 '+(i+1)+' 关'));
       const raw=levels.find(l=>l.id===id), path=routeFor(raw,raw.fixtures.valid[0]);
-      if(i>0 && id!==finalId) {
+      if(id===firstId) {
+        assert.match(h.root.querySelector('.workmat').textContent,/箱数 × 100/u);
+        assert.ok(!h.root.querySelector('math'));
+        await enter(['23','16'],false);
+        assert.match(h.root.querySelector('.message').textContent,/还可以再换一组/u);
+        await enter(['23','6'],false);
+        assert.match(h.root.querySelector('.message').textContent,/236/u);
+        await enter(['24','6'],true);
+        await enter(['1','14'],false);await enter(['2','4'],true);
+        await enter(['642'],false);await enter(['246'],true);
+        assert.match(h.root.querySelector('.receipt').textContent,/2 箱、4 捆和 6 支/u);
+      } else if(id==='pm-01-34') {
+        assert.match(h.root.querySelector('.workmat').textContent,/507 ＝ 5 × 100 ＋ 0 × 10 ＋ 7 × 1/u);
+        await h.controls.play(action(id,'move-1','6×10 ＋ 8×1'));
+        assert.ok(h.root.querySelector('.message.try'));
+        await h.controls.play(path.actions[0]);await enter(['68'],false);await enter(['608'],true);
+        await enter(['6','6'],false);await enter(['600','60'],true);
+      } else if(id==='pm-01-35') {
+        const formula=h.root.querySelector('math');
+        assert.ok(formula);assert.equal(formula.querySelector('munderover').textContent,'∑i=0k');
+        assert.equal(formula.querySelector('msub').textContent,'di');
+        assert.equal(formula.querySelector('msup').textContent,'10i');
+        assert.match(formula.getAttribute('aria-label'),/每一位/u);
+        await h.controls.play(action(id,'move-1','3 × 2'));assert.ok(h.root.querySelector('.message.try'));
+        await h.controls.play(path.actions[0]);await enter(['436'],false);await enter(['4306'],true);
+        await h.controls.play({id:'other'});assert.ok(h.root.querySelector('.message.try'));
+        await h.controls.play(path.actions.at(-1));
+      } else if(id===regroupId) {
+        assert.ok(!h.find('button','先学十进制记数'));
+        await checkRegroup();
+      } else if(id!==finalId) {
         for(const a of path.actions) {
           if(id==='pm-01-31'&&a.id==='move-2'){
             await enter(['0402'],false);await enter(['402'],true);
@@ -313,11 +350,11 @@ test('pupils can construct and correct their own records and finish the complete
       }
       assert.ok(h.root.querySelector('.finished'),id);
       assert.doesNotMatch(h.root.innerHTML,forbidden);
-      if(i<24)h.find('button','去下一关 →').click();
+      if(i+1<pathIds.length)h.find('button','去下一关 →').click();
     }
     h.find('button','查看本单元进度').click();
-    assert.match(h.root.querySelector('.unit-progress').textContent,/25 \/ 25/u);
-    assert.equal(h.root.querySelectorAll('.map-item .flag').length,25);
+    assert.match(h.root.querySelector('.unit-progress').textContent,/29 \/ 29/u);
+    assert.equal(h.root.querySelectorAll('.map-item .flag').length,29);
   } finally {await checker.dispose();}
 });
 
@@ -340,7 +377,7 @@ test('the deployed entry encodes the active unit in navigation and handles Back'
     await waitFor(()=>root.querySelector('.place-entry'));
     assert.equal(new URL(location.href).searchParams.get('level'),firstId);
     [...root.querySelectorAll('button')].find(b=>b.textContent==='下一关 →').click();
-    assert.equal(new URL(location.href).searchParams.get('level'),'pm-01-31');
+    assert.equal(new URL(location.href).searchParams.get('level'),'pm-01-34');
     assert.equal(new URL(location.href).searchParams.get('path'),'unit1');
     location.href=previous;await back();
     assert.equal(root.querySelector('h1').textContent,get(firstId).title);

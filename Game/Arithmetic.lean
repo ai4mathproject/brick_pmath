@@ -14,6 +14,24 @@ instance (b : Nat) (ds : List Nat) (n : Nat) : Decidable (readsAs b ds n) := by
   unfold readsAs
   infer_instance
 
+/-- In written order, the number of digits to the right of a digit is its exponent. -/
+def decimalTerms : List Nat → List Nat
+  | [] => []
+  | d :: ds => d * 10^ds.length :: decimalTerms ds
+
+private theorem decimalWithPrefix (ds : List Nat) (p : Nat) :
+    ds.foldl (fun n d => 10*n+d) p = p*10^ds.length + (decimalTerms ds).sum := by
+  induction ds generalizing p with
+  | nil => simp [decimalTerms]
+  | cons d ds ih =>
+    simp only [List.foldl_cons, List.length_cons, decimalTerms, List.sum_cons]
+    rw [ih, Nat.pow_succ, Nat.add_mul]
+    ac_rfl
+
+/-- Reading the card gives the sum of every digit times its place value. -/
+theorem decimalExpansion (ds : List Nat) : readIn 10 ds = (decimalTerms ds).sum := by
+  simpa [readIn] using decimalWithPrefix ds 0
+
 /-- Remainder after producing `places` further digits in decimal long division. -/
 def remainderAt (d start places : Nat) : Nat := (start * 10^places) % d
 

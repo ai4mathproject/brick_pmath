@@ -6,6 +6,30 @@ export function placeScene(id,actions) {
   const grid=(title,columns,rows,caption)=>({title,columns,rows,caption});
 
   switch(id) {
+    case 'pm-01-33': {
+      const rows=[['货单原样',0,23,16]];
+      if(step(1))rows.push(['散笔扎捆',0,24,6]);
+      if(step(2))rows.push(['整捆装箱',2,4,6]);
+      return grid('把同一批铅笔记下来',['箱（百）','捆（十）','散支（一）'],rows,
+        step(3)?'246 ＝ 2 × 100 ＋ 4 × 10 ＋ 6 × 1。':'每行都可以验算。总支数 ＝ 箱数 × 100 ＋ 捆数 × 10 ＋ 散支数 × 1。');
+    }
+    case 'pm-01-34':
+      return grid('从数牌读回原数',['百位','十位','个位'],[
+        ['例 · 507',5,0,7],['新货单',6,0,8],
+        ...(step(2)?[['擦去中间的零','—',6,8]]:[])
+      ],step(3)?'同一个数字 6，放在百位表示 600，放在十位表示 60。':
+        '例：507 ＝ 5 × 100 ＋ 0 × 10 ＋ 7 × 1。五个百记下后，十位剩零份。');
+    case 'pm-01-18':
+      return grid('从个位向左，每一栏的单位乘十',['百位','十位','个位'],[
+        ['从右起的编号',2,1,0],['每份有多少个一',100,10,1],['写成十的幂','10²','10¹','10⁰']
+      ],'从 1 开始，每往左一栏就乘一次十。个位乘了零次，所以 10⁰ ＝ 1。');
+    case 'pm-01-35': {
+      const rows=[['从右起的编号',3,2,1,0],['每位的单位','10³','10²','10¹','10⁰']];
+      if(step(1))rows.push(['这一位贡献','—','3 × 100','—','—']);
+      if(step(2))rows.push(['你写的数牌',4,3,0,6]);
+      return {...grid('十进制的位值展开式',['千位','百位','十位','个位'],rows,
+        'dᵢ 是编号 i 的那一位数字，每位可写 0 到 9。正数的最高位非零，零单独写作 0。'),decimalFormula:true};
+    }
     case 'pm-01-30': {
       const rows=[['原数',4,0,2],['小禾的草稿',3,10,12]];
       if(step(1))rows.push(['只打开一个百',3,10,2]);
@@ -132,6 +156,20 @@ export function placeScene(id,actions) {
 }
 
 const feedback={
+  'pm-01-33':[
+    [null,'16 支散笔扎出一捆，原来的 23 捆变为 24 捆，还剩 6 支。','每扎走十支，整捆就要同时添一捆。'],
+    [null,'24 捆装成 2 箱，箱外留 4 捆。','每十捆可以装一箱，箱外留下的捆数应少于十。'],
+    [null,'把三栏的份数写成 246。2 箱、4 捆和 6 支共 246 支。','从最大的单位开始，依次写箱数、捆数和散支数。']
+  ],
+  'pm-01-34':[
+    [null,'百位有六份，十位没有额外的整十，个位有八份。','百、十、个的单位分别是 100、10、1。'],
+    [null,'六百和八个一写成 608，中间的一栏要占位置。','从右边给每个数字配上单位，看看 6 能否表示六百。'],
+    [null,'6 在 608 中表示 600，在 68 中表示 60。','看看写在 6 右边的各有几位。']
+  ],
+  'pm-01-35':[
+    [null,'编号 2 的单位是 10²，数字 3 贡献 300。','编号 0 的单位是 1，往左每一步都把单位乘十。'],
+    [null,'4306 ＝ 4×10³ ＋ 3×10² ＋ 0×10¹ ＋ 6×10⁰。','十位虽然贡献零，书写时仍然占一栏。']
+  ],
   'pm-01-30':[
     ['只打开一个百。百位和十位各记多少份？','一个百换成十个十，402 ＝ 3×100 ＋ 10×10 ＋ 2。','打开一百时，百位要同时少一份，个位的两份仍在。'],
     ['再拆一个十。十位和个位各记多少份？','十位交出一个十，402 ＝ 3×100 ＋ 9×10 ＋ 12。','个位收到十个一。回头看看它们是从哪一栏拿来的。'],
@@ -149,12 +187,22 @@ const feedback={
   ]
 };
 export function placeCopy(id,step) {
+  if(id==='pm-01-35'&&step==='reason-4')return [
+    '如果数字串再长几位，求和号仍然要求你把哪些数相加？',
+    '每一项都等于本位数字乘本位单位，再把各项合起来。','每个数字都要配上自己的单位。'];
   const index=/^move-(\d+)$/u.exec(step)?.[1];
   return index?feedback[id]?.[Number(index)-1]:undefined;
 }
 
 export function placeMistake(lesson,move,action) {
   if(typeof action.number!=='string')return '';
+  if(move.input==='columns' && lesson.id==='pm-01-33') {
+    const [groups,left]=action.number.split(',').map(Number);
+    const total=10*groups+left;
+    const singles=move.id==='move-1', expected=singles?246:24, unit=singles?'支':'捆';
+    return total===expected?'总量对了，右栏还有十份或更多，还可以再换一组。':
+      '两栏合起来有 '+total+' '+unit+'。换单位前有 '+expected+' '+unit+'，要把换出和换入的份数一起记。';
+  }
   if(move.input==='columns' && lesson.id==='pm-01-30') {
     const [left,right]=action.number.split(',').map(Number);
     const total=move.id==='move-1'?100*left+10*right+2:300+10*left+right;

@@ -37,6 +37,24 @@ instance (b : Nat) (ds : List Nat) (n : Nat) : Decidable (readsAs b ds n) := by
   unfold readsAs
   infer_instance
 
+/-- In written order, the number of digits to the right of a digit is its exponent. -/
+def decimalTerms : List Nat → List Nat
+  | [] => []
+  | d :: ds => d * 10^ds.length :: decimalTerms ds
+
+private theorem decimalWithPrefix (ds : List Nat) (p : Nat) :
+    ds.foldl (fun n d => 10*n+d) p = p*10^ds.length + (decimalTerms ds).sum := by
+  induction ds generalizing p with
+  | nil => simp [decimalTerms]
+  | cons d ds ih =>
+    simp only [List.foldl_cons, List.length_cons, decimalTerms, List.sum_cons]
+    rw [ih, Nat.pow_succ, Nat.add_mul]
+    ac_rfl
+
+/-- Reading the card gives the sum of every digit times its place value. -/
+theorem decimalExpansion (ds : List Nat) : readIn 10 ds = (decimalTerms ds).sum := by
+  simpa [readIn] using decimalWithPrefix ds 0
+
 /-- Remainder after producing `places` further digits in decimal long division. -/
 def remainderAt (d start places : Nat) : Nat := (start * 10^places) % d
 
@@ -754,6 +772,34 @@ example :
   intro b d
   rw [Nat.mul_add]
   omega
+
+/- 第 1D 关 · 一批铅笔怎样记成一串数字 · 参考解 -/
+example :
+    ∃ loose : Nat × Nat, (10*loose.1+loose.2 = 23*10+16 ∧ loose.2 < 10) ∧
+    ∃ packed : Nat × Nat, (10*packed.1+packed.2 = loose.1 ∧ packed.2 < 10) ∧
+    ∃ ds : List Nat, ds = [packed.1,packed.2,loose.2] ∧ PMath.readsAs 10 ds (23*10+16) := by
+  pm_step loose : Nat × Nat where 10*loose.1+loose.2 = 23*10+16 ∧ loose.2 < 10 using (24,6)
+  pm_step packed : Nat × Nat where 10*packed.1+packed.2 = loose.1 ∧ packed.2 < 10 using (2,4)
+  pm_finish ds : List Nat where ds = [packed.1,packed.2,loose.2] ∧ PMath.readsAs 10 ds (23*10+16) using [2,4,6]
+
+/- 第 1E 关 · 507 中的零在记录什么 · 参考解 -/
+example :
+    ∃ total : Nat, (total = PMath.readIn 10 [6,0,8]) ∧
+    ∃ ds : List Nat, (PMath.readsAs 10 ds total) ∧
+    ∃ parts : Nat × Nat, parts.1 = 6*100 ∧ parts.2 = 6*10 := by
+  pm_step total : Nat where total = PMath.readIn 10 [6,0,8] using 6*100+0*10+8*1
+  pm_step ds : List Nat where PMath.readsAs 10 ds total using [6,0,8]
+  pm_finish parts : Nat × Nat where parts.1 = 6*100 ∧ parts.2 = 6*10 using (600,60)
+
+/- 第 1F 关 · 怎样把任意长的数读回去 · 参考解 -/
+example :
+    ∃ contribution : Nat, (contribution = 3*10^2) ∧
+    ∃ ds : List Nat, (PMath.readsAs 10 ds (4*10^3 + contribution + 6*10^0)) ∧
+    ∀ (digits : List Nat) (n : Nat), PMath.readsAs 10 digits n → n = (PMath.decimalTerms digits).sum := by
+  pm_step contribution : Nat where contribution = 3*10^2 using 3*10^2
+  pm_step ds : List Nat where PMath.readsAs 10 ds (4*10^3 + contribution + 6*10^0) using [4,3,0,6]
+  intro digits n standard
+  exact standard.2.2.2.2.symm.trans (PMath.decimalExpansion digits)
 
 /- 第 2 关 · 十三颗怎样装盒 · 参考解 -/
 example :
